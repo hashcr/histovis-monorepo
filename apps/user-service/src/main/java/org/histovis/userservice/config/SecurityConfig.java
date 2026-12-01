@@ -77,7 +77,9 @@ public class SecurityConfig {
                 "http://localhost",
                 "https://histovis-app.ashuin-sharma.workers.dev",
                 "https://histovis.online",
-                "https://www.histovis.online"
+                "https://www.histovis.online",
+                "https://api.histovis.em.ucr.ac.cr",
+                "https://histovis.em.ucr.ac.cr"
         ));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
