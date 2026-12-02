@@ -3,6 +3,7 @@ package org.histovis.userservice.config;
 import lombok.extern.slf4j.Slf4j;
 import org.histovis.userservice.model.User;
 import org.histovis.userservice.repository.UserRepository;
+import org.histovis.userservice.utils.PasswordUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -30,25 +31,44 @@ public class DataInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        seedUser(seedEmail,                                    "Ashuin",     "Sharma",           true);
-        seedUser("juan.porraspenaranda@ucr.ac.cr",             "Juan",       "Porras Peñaranda", false);
-        seedUser("joseluis.quiros@ucr.ac.cr",                  "Jose Luis",  "Quirós",           false);
-        seedUser("oscar.moraduran@ucr.ac.cr",                  "Oscar",      "Mora Durán",       false);
-        seedUser("danielgutiear@ucr.ac.cr",                    "Daniel",     "Gutiérrez",        false);
-        seedUser("gustavo.lopezherrera@ucr.ac.cr",             "Gustavo",    "López Herrera",    false);
-        seedUser("alexandra.martinez@ucr.ac.cr",               "Alexandra",  "Martinez Porras",  false);
+        seedRootAdmin(seedEmail, "Ashuin", "Sharma");
+        seedDefaultPasswordUser("cristel.rojas@ucr.ac.cr",        "Cristel",   "Rojas",            true);
+        seedDefaultPasswordUser("juan.porras@ucr.ac.cr",          "Juan",      "Porras Peñaranda", true);
+        seedDefaultPasswordUser("joseluis.quiros@ucr.ac.cr",      "Jose Luis", "Quirós",           false);
+        seedDefaultPasswordUser("oscar.moraduran@ucr.ac.cr",      "Oscar",     "Mora Durán",       false);
+        seedDefaultPasswordUser("danielgutiear@ucr.ac.cr",        "Daniel",    "Gutiérrez",        false);
+        seedDefaultPasswordUser("gustavo.lopezherrera@ucr.ac.cr", "Gustavo",   "López Herrera",    false);
+        seedDefaultPasswordUser("alexandra.martinez@ucr.ac.cr",   "Alexandra", "Martinez Porras",  false);
     }
 
-    private void seedUser(String email, String firstName, String lastName, boolean isAdmin) {
-        if (userRepository.findByUsername(email).isEmpty()) {
+    private void seedRootAdmin(String email, String firstName, String lastName) {
+        if (userRepository.findByUsernameIgnoreCase(email).isEmpty()) {
             User u = new User();
             u.setUsername(email);
             u.setFirstName(firstName);
             u.setLastName(lastName);
             u.setPassword(passwordEncoder.encode(seedPassword));
-            u.setAdmin(isAdmin);
+            u.setAdmin(true);
+            u.setActive(true);
+            u.setMustChangePassword(false);
             userRepository.save(u);
-            log.info("Seeded user: {}", email);
+            log.info("Seeded root admin user: {}", email);
+        }
+    }
+
+    private void seedDefaultPasswordUser(String email, String firstName, String lastName, boolean isAdmin) {
+        if (userRepository.findByUsernameIgnoreCase(email).isEmpty()) {
+            String defaultPwd = PasswordUtils.defaultPasswordForEmail(email);
+            User u = new User();
+            u.setUsername(email);
+            u.setFirstName(firstName);
+            u.setLastName(lastName);
+            u.setPassword(passwordEncoder.encode(defaultPwd));
+            u.setAdmin(isAdmin);
+            u.setActive(true);
+            u.setMustChangePassword(true);
+            userRepository.save(u);
+            log.info("Seeded user with default password: {} (isAdmin={})", email, isAdmin);
         }
     }
 }
